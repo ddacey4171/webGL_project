@@ -1,4 +1,4 @@
-const { mat4 } = glMatrix;
+const { mat4, glMatrix: glMatrixCommon } = glMatrix;
 
 var vertexshaderText = [
   'precision mediump float;',
@@ -12,7 +12,7 @@ var vertexshaderText = [
   '',
   'void main() {',
     '  fragColor = vertColor;',
-  '  gl_Position = mProj * mView * mWorld * vec4(vertPosition, 0.0, 1.0);',
+  'gl_Position = mProj * mView * mWorld * vec4(vertPosition, 1.0);',
   '}'
 ].join("\n");
 
@@ -35,9 +35,10 @@ var initDemo = function() {
     return;
   }
 
-  // Clear background to a dark purple
+//sets background color
   gl.clearColor(0.5, 0.0, 0.5, 1.0);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
 
   // Creates shaders
   var vertexshader = gl.createShader(gl.VERTEX_SHADER);
@@ -81,20 +82,83 @@ var initDemo = function() {
   }
 
   
-  var triangleVertices = [ // x, y, z,   r,g,b
-    0.0, 0.5, 0.0, 1,1,0, // Top vertex
-    -0.5, -0.5, 0.0, 0,1,1, // Bottom left vertex
-    0.5, -0.5, 0.0, 1,0,1, // Bottom right vertex
-  ];
+  var boxVertices = 
+[ // X, Y, Z           R, G, B
+	// Top
+	-1.0, 1.0, -1.0,   0.5, 0.5, 0.5,
+	-1.0, 1.0, 1.0,    0.5, 0.5, 0.5,
+	1.0, 1.0, 1.0,     0.5, 0.5, 0.5,
+	1.0, 1.0, -1.0,    0.5, 0.5, 0.5,
 
-  var triangleVertexBufferObject = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, triangleVertexBufferObject);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(triangleVertices), gl.STATIC_DRAW);
+	// Left
+	-1.0, 1.0, 1.0,    0.75, 0.25, 0.5,
+	-1.0, -1.0, 1.0,   0.75, 0.25, 0.5,
+	-1.0, -1.0, -1.0,  0.75, 0.25, 0.5,
+	-1.0, 1.0, -1.0,   0.75, 0.25, 0.5,
+
+	// Right
+	1.0, 1.0, 1.0,    0.25, 0.25, 0.75,
+	1.0, -1.0, 1.0,   0.25, 0.25, 0.75,
+	1.0, -1.0, -1.0,  0.25, 0.25, 0.75,
+	1.0, 1.0, -1.0,   0.25, 0.25, 0.75,
+
+	// Front
+	1.0, 1.0, 1.0,    1.0, 0.0, 0.15,
+	1.0, -1.0, 1.0,   1.0, 0.0, 0.15,
+	-1.0, -1.0, 1.0,  1.0, 0.0, 0.15,
+	-1.0, 1.0, 1.0,   1.0, 0.0, 0.15,
+
+	// Back
+	1.0, 1.0, -1.0,    0.0, 1.0, 0.15,
+	1.0, -1.0, -1.0,   0.0, 1.0, 0.15,
+	-1.0, -1.0, -1.0,  0.0, 1.0, 0.15,
+	-1.0, 1.0, -1.0,   0.0, 1.0, 0.15,
+
+	// Bottom
+	-1.0, -1.0, -1.0,   0.5, 0.5, 1.0,
+	-1.0, -1.0, 1.0,    0.5, 0.5, 1.0,
+	1.0, -1.0, 1.0,     0.5, 0.5, 1.0,
+	1.0, -1.0, -1.0,    0.5, 0.5, 1.0,
+];
+
+var boxIndices =
+[
+	// Top
+	0, 1, 2,
+	0, 2, 3,
+
+	// Left
+	5, 4, 6,
+	6, 4, 7,
+
+	// Right
+	8, 9, 10,
+	8, 10, 11,
+
+	// Front
+	13, 12, 14,
+	15, 14, 12,
+
+	// Back
+	16, 17, 18,
+	16, 18, 19,
+
+	// Bottom
+	21, 20, 22,
+	22, 20, 23
+];
+
+
+  var boxVertexBufferObject = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, boxVertexBufferObject);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(boxVertices), gl.STATIC_DRAW);
+
+  var boxIndexBufferObject = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, boxIndexBufferObject);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(boxIndices), gl.STATIC_DRAW);
 
   var positionAttributeLocation = gl.getAttribLocation(program, "vertPosition");
   var colorAttributeLocation = gl.getAttribLocation(program, "vertColor");
-  
-
   gl.vertexAttribPointer(
     positionAttributeLocation, // attribute location
     3, // number of elements per attribute
@@ -125,8 +189,9 @@ var initDemo = function() {
   var viewMatrix = new Float32Array(16);
   var worldMatrix = new Float32Array(16);
   mat4.identity(worldMatrix);
-  mat4.lookAt(viewMatrix, [0, 0, -5], [0, 0, 0], [0, 1, 0]);//this is the camra [camra position], [where it is looking], [up vector/ what is up]
-  mat4.perspective(projectionMatrix, glMath.toRadians(45), 1, 10000, 0.1);
+mat4.lookAt(viewMatrix, [0, 0, -5], [0, 0, 0], [0, 1, 0]);//this is the camra [camra position], [where it is looking], [up vector/ what is up]
+mat4.perspective(projectionMatrix, glMatrixCommon.toRadian(45), canvas.width / canvas.height, 0.1, 1000.0);
+
 
   gl.uniformMatrix4fv(matWorldUniformLocation, gl.FALSE, worldMatrix);
   gl.uniformMatrix4fv(matViewUniformLocation, gl.FALSE, viewMatrix);
@@ -135,7 +200,21 @@ var initDemo = function() {
   //
   // main render loop
   //
+  var identityMatrix = new Float32Array(16);
+  mat4.identity(identityMatrix);
+  var angle = 0;
+var loop = function() {
+  var angle = performance.now() / 1000 / 6 * 2 * Math.PI;
+mat4.rotate(worldMatrix, identityMatrix, angle, [0, 1, 0]);
+gl.uniformMatrix4fv(matWorldUniformLocation, gl.FALSE, worldMatrix);
 
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
+gl.clearColor(0.2,0.2,0.2,1.0);
+gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
+gl.drawElements(gl.TRIANGLES, boxIndices.length, gl.UNSIGNED_SHORT, 0);
+
+  requestAnimationFrame(loop);
+};
+requestAnimationFrame(loop);
+  
 
 };

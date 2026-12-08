@@ -39,6 +39,10 @@ var initDemo = function() {
   gl.clearColor(0.5, 0.0, 0.5, 1.0);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.CULL_FACE);
+  gl.frontFace(gl.CCW);
+  gl.cullFace(gl.BACK);
+
 
   // Creates shaders
   var vertexshader = gl.createShader(gl.VERTEX_SHADER);
@@ -85,40 +89,40 @@ var initDemo = function() {
   var boxVertices = 
 [ // X, Y, Z           R, G, B
 	// Top
-	-1.0, 1.0, -1.0,   0.5, 0.5, 0.5,
-	-1.0, 1.0, 1.0,    0.5, 0.5, 0.5,
-	1.0, 1.0, 1.0,     0.5, 0.5, 0.5,
-	1.0, 1.0, -1.0,    0.5, 0.5, 0.5,
+	-1.0, 1.0, -1.0,   0.0, 0.0, 0.5,
+	-1.0, 1.0, 1.0,    0.0, 0.0, 0.5,
+	1.0, 1.0, 1.0,     0.0, 0.0, 0.5,
+	1.0, 1.0, -1.0,    0.0, 0.0, 0.5,
 
 	// Left
-	-1.0, 1.0, 1.0,    0.75, 0.25, 0.5,
-	-1.0, -1.0, 1.0,   0.75, 0.25, 0.5,
-	-1.0, -1.0, -1.0,  0.75, 0.25, 0.5,
-	-1.0, 1.0, -1.0,   0.75, 0.25, 0.5,
+	-1.0, 1.0, 1.0,    0.0, 0.0, 0.5,
+	-1.0, -1.0, 1.0,   0.0, 0.0, 0.5,
+	-1.0, -1.0, -1.0,  0.0, 0.0, 0.5,
+	-1.0, 1.0, -1.0,   0.0, 0.0, 0.5,
 
 	// Right
-	1.0, 1.0, 1.0,    0.25, 0.25, 0.75,
-	1.0, -1.0, 1.0,   0.25, 0.25, 0.75,
-	1.0, -1.0, -1.0,  0.25, 0.25, 0.75,
-	1.0, 1.0, -1.0,   0.25, 0.25, 0.75,
+	1.0, 1.0, 1.0,    0.0, 0.0, 0.75,
+	1.0, -1.0, 1.0,   0.0, 0.0, 0.75,
+	1.0, -1.0, -1.0,  0.0, 0.0, 0.75,
+	1.0, 1.0, -1.0,   0.0, 0.0, 0.75,
 
 	// Front
-	1.0, 1.0, 1.0,    1.0, 0.0, 0.15,
-	1.0, -1.0, 1.0,   1.0, 0.0, 0.15,
-	-1.0, -1.0, 1.0,  1.0, 0.0, 0.15,
-	-1.0, 1.0, 1.0,   1.0, 0.0, 0.15,
+	1.0, 1.0, 1.0,    0.0, 0.0, 0.35,
+	1.0, -1.0, 1.0,   0.0, 0.0, 0.35,
+	-1.0, -1.0, 1.0,  0.0, 0.0, 0.35,
+	-1.0, 1.0, 1.0,   0.0, 0.0, 0.35,
 
 	// Back
-	1.0, 1.0, -1.0,    0.0, 1.0, 0.15,
-	1.0, -1.0, -1.0,   0.0, 1.0, 0.15,
-	-1.0, -1.0, -1.0,  0.0, 1.0, 0.15,
-	-1.0, 1.0, -1.0,   0.0, 1.0, 0.15,
+	1.0, 1.0, -1.0,    0.0, 0.0, 0.15,
+	1.0, -1.0, -1.0,   0.0, 0.0, 0.15,
+	-1.0, -1.0, -1.0,  0.0, 0.0, 0.15,
+	-1.0, 1.0, -1.0,   0.0, 0.0, 0.15,
 
 	// Bottom
-	-1.0, -1.0, -1.0,   0.5, 0.5, 1.0,
-	-1.0, -1.0, 1.0,    0.5, 0.5, 1.0,
-	1.0, -1.0, 1.0,     0.5, 0.5, 1.0,
-	1.0, -1.0, -1.0,    0.5, 0.5, 1.0,
+	-1.0, -1.0, -1.0,   0.0, 0.0, 1.0,
+	-1.0, -1.0, 1.0,    0.0, 0.0, 1.0,
+	1.0, -1.0, 1.0,     0.0, 0.0, 1.0,
+	1.0, -1.0, -1.0,    0.0, 0.0, 1.0,
 ];
 
 var boxIndices =
@@ -189,13 +193,16 @@ var boxIndices =
   var viewMatrix = new Float32Array(16);
   var worldMatrix = new Float32Array(16);
   mat4.identity(worldMatrix);
-mat4.lookAt(viewMatrix, [0, 0, -5], [0, 0, 0], [0, 1, 0]);//this is the camra [camra position], [where it is looking], [up vector/ what is up]
-mat4.perspective(projectionMatrix, glMatrixCommon.toRadian(45), canvas.width / canvas.height, 0.1, 1000.0);
+  mat4.lookAt(viewMatrix, [0, 0, -10], [0, 0, 0], [0, 1, 0]);//this is the camra [camra position], [where it is looking], [up vector/ what is up]
+  mat4.perspective(projectionMatrix, glMatrixCommon.toRadian(45), canvas.width / canvas.height, 0.1, 1000.0);
 
 
   gl.uniformMatrix4fv(matWorldUniformLocation, gl.FALSE, worldMatrix);
   gl.uniformMatrix4fv(matViewUniformLocation, gl.FALSE, viewMatrix);
   gl.uniformMatrix4fv(matProjUniformLocation, gl.FALSE, projectionMatrix);
+
+  var xRotationMatrix = new Float32Array(16);
+  var yRotationMatrix = new Float32Array(16);
 
   //
   // main render loop
@@ -203,16 +210,18 @@ mat4.perspective(projectionMatrix, glMatrixCommon.toRadian(45), canvas.width / c
   var identityMatrix = new Float32Array(16);
   mat4.identity(identityMatrix);
   var angle = 0;
-var loop = function() {
-  var angle = performance.now() / 1000 / 6 * 2 * Math.PI;
-mat4.rotate(worldMatrix, identityMatrix, angle, [0, 1, 0]);
-gl.uniformMatrix4fv(matWorldUniformLocation, gl.FALSE, worldMatrix);
+  var loop = function() {
+    var angle = performance.now() / 1000 / 6 * 2 * Math.PI;
+    mat4.rotate(yRotationMatrix, identityMatrix, angle, [0, 1, 0]);
+    mat4.rotate(xRotationMatrix, identityMatrix, angle / 3, [1, 0, 0]);
+    mat4.multiply(worldMatrix, yRotationMatrix, xRotationMatrix);
+    gl.uniformMatrix4fv(matWorldUniformLocation, gl.FALSE, worldMatrix);
 
-gl.clearColor(0.2,0.2,0.2,1.0);
-gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
-gl.drawElements(gl.TRIANGLES, boxIndices.length, gl.UNSIGNED_SHORT, 0);
+    gl.clearColor(0.2,0.2,0.2,1.0);
+    gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
+    gl.drawElements(gl.TRIANGLES, boxIndices.length, gl.UNSIGNED_SHORT, 0);
 
-  requestAnimationFrame(loop);
+    requestAnimationFrame(loop);
 };
 requestAnimationFrame(loop);
   
